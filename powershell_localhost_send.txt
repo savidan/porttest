@@ -1,0 +1,43 @@
+# PowerShell script to send a message to a localhost port
+
+# Configuration
+$port = 8080  # Change this to your target port
+$message = "Hello from PowerShell!"  # Your message
+
+try {
+    # Create TCP client
+    $client = New-Object System.Net.Sockets.TcpClient
+    
+    # Connect to localhost on the specified port
+    $client.Connect("127.0.0.1", $port)
+    
+    # Get the network stream
+    $stream = $client.GetStream()
+    
+    # Convert message to bytes
+    $bytes = [System.Text.Encoding]::UTF8.GetBytes($message)
+    
+    # Send the message
+    $stream.Write($bytes, 0, $bytes.Length)
+    
+    Write-Host "Message sent successfully to localhost:$port" -ForegroundColor Green
+    
+    # Optional: Read response if the server sends one
+    $buffer = New-Object byte[] 1024
+    $bytesRead = $stream.Read($buffer, 0, $buffer.Length)
+    if ($bytesRead -gt 0) {
+        $response = [System.Text.Encoding]::UTF8.GetString($buffer, 0, $bytesRead)
+        Write-Host "Response received: $response" -ForegroundColor Cyan
+    }
+    
+    # Close connections
+    $stream.Close()
+    $client.Close()
+}
+catch {
+    Write-Host "Error: $_" -ForegroundColor Red
+}
+finally {
+    if ($stream) { $stream.Dispose() }
+    if ($client) { $client.Dispose() }
+}
